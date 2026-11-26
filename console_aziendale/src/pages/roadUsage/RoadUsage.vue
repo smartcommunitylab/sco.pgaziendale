@@ -102,7 +102,7 @@
         try {
           if (this.activeTab === 0) {
             this.geoJsonData = await h3Service.getDurationMap(
-              'TN', this.selectedCampaign, this.resolution, this.minTracks, h3_cell, true
+              this.selectedCampaign, h3_cell, this.resolution, true
             );
           }
         } catch (error) {
