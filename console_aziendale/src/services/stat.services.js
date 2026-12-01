@@ -576,6 +576,7 @@ function getStat(configuration) {
       true,
       configuration.csv
     ).then(res => {
+      if (configuration.csv) return res; 
       if (['location', 'company', 'employee'].includes(agg)) {
         return filterByPuntualAggregation(res, configuration);
       }
@@ -594,6 +595,7 @@ function getStat(configuration) {
       true,
       configuration.csv
     ).then(res => {
+      if (configuration.csv) return res;
       res = filterByPuntualAggregation(res, configuration);
       res = expandMulti(res, configuration);
       return res;
@@ -611,7 +613,7 @@ function getStat(configuration) {
       from, to,
       getFields(configuration),
       configuration.csv
-    ).then(res => filterByPuntualAggregation(res, configuration));
+    ).then(res => configuration.csv ? res : filterByPuntualAggregation(res, configuration));
   }
 
   return Promise.resolve([]);
