@@ -2,6 +2,7 @@ package it.smartcommunitylab.pgazienda.service;
 
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import it.smartcommunitylab.pgazienda.domain.Campaign;
+import it.smartcommunitylab.pgazienda.domain.Company;
 import it.smartcommunitylab.pgazienda.repository.CampaignRepository;
+import it.smartcommunitylab.pgazienda.repository.CompanyRepository;
 import it.smartcommunitylab.pgazienda.service.errors.InconsistentDataException;
 
 @Service
@@ -45,11 +48,11 @@ public class H3Service {
 	@Value("${app.h3.endpoint:}")
 	private String h3Endpoint;
 
-    @Autowired
-	private UserService userService;
-
 	@Autowired
 	private CampaignRepository campaignRepo;
+
+    @Autowired
+    private CompanyRepository companyRepository;
     
     private ObjectMapper objectMapper = new ObjectMapper();
 
@@ -128,21 +131,31 @@ public class H3Service {
 		return url;
 	}
 
+    private String getGroupId(String companyId) throws InconsistentDataException {
+        String groupId = null;
+        if (StringUtils.isNotEmpty(companyId)) {
+            Company company = companyRepository.findById(companyId).orElse(null);
+            if (company == null) {
+                throw new InconsistentDataException("Company not found", "NO_COMPANY");
+            }
+            groupId = company.getCode();
+        }
+        return groupId;
+    }
+
     public Map<String, Object> getAvgDuration(
             String campaignId,
             String h3Cell, 
             int h3Res, 
             String timeSlot, 
-            String groupId, 
+            String companyId, 
             boolean isDeparture) 
-            throws InconsistentDataException, SecurityException {
+            throws InconsistentDataException {
         Campaign campaign = campaignRepo.findById(campaignId).orElse(null);
         if (campaign == null) {
-            throw new SecurityException("Campaign not found");
+            throw new InconsistentDataException("Campaign not found", "NO_CAMPAIGN");
         }
-        if (!userService.isInCampaignRole(campaignId)) {
-            throw new SecurityException("User does not have access to this campaign");
-        }
+        String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.AVG_DURATION, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
             defaultMintracks, null);
         return getGeoJsonData(url);
@@ -152,16 +165,14 @@ public class H3Service {
             String campaignId, 
             int h3Res, 
             String timeSlot, 
-            String groupId, 
+            String companyId, 
             String mode) 
-            throws InconsistentDataException, SecurityException {
+            throws InconsistentDataException {
         Campaign campaign = campaignRepo.findById(campaignId).orElse(null);
         if (campaign == null) {
-            throw new SecurityException("Campaign not found");
+            throw new InconsistentDataException("Campaign not found", "NO_CAMPAIGN");
         }
-        if (!userService.isInCampaignRole(campaignId)) {
-            throw new SecurityException("User does not have access to this campaign");
-        }
+        String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.TRIP, campaign.getTerritoryId(), campaignId, null, h3Res, timeSlot, groupId, false,
             defaultMintracks, mode);
         return getGeoJsonData(url);
@@ -172,16 +183,14 @@ public class H3Service {
             String h3Cell, 
             int h3Res, 
             String timeSlot, 
-            String groupId, 
+            String companyId, 
             boolean isDeparture) 
-            throws InconsistentDataException, SecurityException  {
+            throws InconsistentDataException  {
         Campaign campaign = campaignRepo.findById(campaignId).orElse(null);
         if (campaign == null) {
-            throw new SecurityException("Campaign not found");
+            throw new InconsistentDataException("Campaign not found", "NO_CAMPAIGN");
         }
-        if (!userService.isInCampaignRole(campaignId)) {
-            throw new SecurityException("User does not have access to this campaign");
-        }
+        String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.DEPARTURE, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
             defaultMintracks, null);
         return getGeoJsonData(url);
