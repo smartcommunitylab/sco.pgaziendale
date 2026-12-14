@@ -1468,9 +1468,8 @@ return inclusiveDays < 7;
   text-align: right !important;
 }
 
-/* L'icona di sort va PRIMA del testo quando si è allineati a destra */
-::v-deep .v-data-table-header th .v-data-table-header__icon {
-  float: left !important;
+/* L'icona di sort sta subito prima del testo (header con align 'end', vedi DataTable.vue) */
+::v-deep .v-data-table-header th.text-end .v-data-table-header__icon {
   margin-right: 4px !important;
   margin-left: 0 !important;
 }

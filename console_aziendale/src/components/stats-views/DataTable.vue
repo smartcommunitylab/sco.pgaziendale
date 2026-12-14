@@ -1,9 +1,8 @@
 <template>
   <v-data-table v-if="dataTableData"
-    :headers="dataTableData.subheaders"
+    :headers="tableHeaders"
     :items="dataTableData.data"
     :items-per-page="10"
-    hide-default-header
     :class="{ 'has-total-group': dataTableData.headers[0] === 'Totale' }"
     class="statstable elevation-1"
   >
@@ -20,23 +19,6 @@
         >
           <strong v-if="header === 'Totale'">{{ header }}</strong>
           <span v-else>{{ header }}</span>
-        </th>
-      </tr>
-      <tr>
-        <th
-          v-for="(header, index) in dataTableData.subheaders"
-          :key="index"
-          :class="{
-            'total-column':
-              dataTableData.headers[0] === 'Totale' &&
-              index > 0 &&
-              index <= dataTableData.headerNumber,
-          }"
-        >
-          <strong
-            v-if="dataTableData.headers[0] === 'Totale' && index > 0 && index <= dataTableData.headerNumber"
-          >{{ header.text }}</strong>
-          <span v-else>{{ header.text }}</span>
         </th>
       </tr>
     </thead>
@@ -81,10 +63,21 @@
     props:{
       dataTableData:Object
     },
-    data () {
-      return {
-      
-       }
+    computed: {
+      tableHeaders() {
+        const d = this.dataTableData;
+        if (!d || !d.subheaders) return [];
+        const hasTotal = d.headers && d.headers[0] === 'Totale';
+        return d.subheaders.map((h, index) => {
+          const isTotal = hasTotal && index > 0 && index <= d.headerNumber;
+          return {
+            ...h,
+            // colonne numeriche allineate a destra: con align 'end' Vuetify mette la freccia subito prima del testo
+            align: index === 0 ? 'start' : 'end',
+            class: [h.class, isTotal ? 'total-column' : ''].filter(Boolean).join(' '),
+          };
+        });
+      }
     },
   }
 </script>
