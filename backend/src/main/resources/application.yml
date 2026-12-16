@@ -88,5 +88,7 @@ app:
 
   h3:
     endpoint: ${H3_ENDPOINT:http://localhost:8078/api/geo/duck}
-    minTracks: ${H3_MIN_TRACKS:15}
+    departureMinUsers: ${H3_DEPARTURE_MIN_USERS:15}
+    tripMinUsers: ${H3_TRIP_MIN_USERS:15}
+    avg-durationMinUsers: ${H3_AVG_DURATION_MIN_USERS:15}
       

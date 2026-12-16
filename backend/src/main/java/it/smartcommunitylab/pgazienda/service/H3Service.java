@@ -42,10 +42,13 @@ public class H3Service {
 	@Autowired
 	private RestTemplate restTemplate;
 
-    @Value("${app.h3.minTracks:15}")
-    private int defaultMintracks;
-
-	@Value("${app.h3.endpoint:}")
+    @Value("${app.h3.departureMinUsers:15}")
+    private int defaultDepartureMinUsers;
+    @Value("${app.h3.tripMinUsers:15}")
+    private int defaultTripMinUsers;
+    @Value("${app.h3.avg-durationMinUsers:15}")
+    private int defaultAvgDurationMinUsers;
+    @Value("${app.h3.endpoint:}")
 	private String h3Endpoint;
 
 	@Autowired
@@ -157,7 +160,7 @@ public class H3Service {
         }
         String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.AVG_DURATION, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
-            defaultMintracks, null);
+            defaultAvgDurationMinUsers, null);
         return getGeoJsonData(url);
     }
 
@@ -174,7 +177,7 @@ public class H3Service {
         }
         String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.TRIP, campaign.getTerritoryId(), campaignId, null, h3Res, timeSlot, groupId, false,
-            defaultMintracks, mode);
+            defaultTripMinUsers, mode);
         return getGeoJsonData(url);
     }
 
@@ -192,7 +195,7 @@ public class H3Service {
         }
         String groupId = getGroupId(companyId);
         String url = buildUrl(H3API.DEPARTURE, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
-            defaultMintracks, null);
+            defaultDepartureMinUsers, null);
         return getGeoJsonData(url);
     }
 
