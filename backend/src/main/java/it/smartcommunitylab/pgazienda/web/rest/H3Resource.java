@@ -50,7 +50,6 @@ public class H3Resource {
             @RequestParam String campaignId,
             @RequestParam String h3Cell,
             @RequestParam(required=false) String companyId,
-            @RequestParam(required = false, defaultValue = "8") int h3Res,
             @RequestParam(required = false) String timeSlot,
             @RequestParam(required = false, defaultValue = "false") boolean isDeparture) {
         try {
@@ -58,7 +57,7 @@ public class H3Resource {
             logger.info("Fetching average duration data for campaign: {}, cell: {}", 
                 campaignId, h3Cell);
             
-            Map<String, Object> responseMap = h3Service.getAvgDuration(campaignId, h3Cell, h3Res, timeSlot, companyId, isDeparture);
+            Map<String, Object> responseMap = h3Service.getAvgDuration(campaignId, h3Cell, timeSlot, companyId, isDeparture);
             return ResponseEntity.ok(responseMap);
         } catch (InconsistentDataException e) {
             logger.error("Error retrieving average duration data", e);
@@ -123,7 +122,6 @@ public class H3Resource {
             @RequestParam String campaignId,
             @RequestParam String h3Cell,
             @RequestParam(required=false) String companyId,
-            @RequestParam(required = false, defaultValue = "8") int h3Res,
             @RequestParam(required = false) String timeSlot,
             @RequestParam(required = false, defaultValue = "false") boolean isDeparture) {
         try {
@@ -131,7 +129,7 @@ public class H3Resource {
             logger.info("Fetching user departure data for campaign: {}, cell: {}", 
                 campaignId, h3Cell);
             
-            Map<String, Object> responseMap = h3Service.getUserDeparture(campaignId, h3Cell, h3Res, timeSlot, companyId, isDeparture);
+            Map<String, Object> responseMap = h3Service.getUserDeparture(campaignId, h3Cell, timeSlot, companyId, isDeparture);
             return ResponseEntity.ok(responseMap);        
         } catch (InconsistentDataException e) {
             logger.error("Error retrieving user departure data", e);

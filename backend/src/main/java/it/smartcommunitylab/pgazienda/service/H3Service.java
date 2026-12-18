@@ -111,7 +111,6 @@ public class H3Service {
             String mode) {
             String baseUrl = h3Endpoint.endsWith("/") ? h3Endpoint : h3Endpoint + "/";
         String url = baseUrl + api.getValue() + "?territory_id=" + territoryId + "&campaign_id=" + campaignId;
-        url += "&target_resolution=" + h3Res;
         url += "&min_tracks=" + minTracks;
         if (groupId != null) {
             url += "&group_id=" + groupId;
@@ -126,6 +125,7 @@ public class H3Service {
                 url += "&h3_cell=" + h3Cell;
                 break;
             case TRIP:
+                url += "&target_resolution=" + h3Res;
                 if (mode != null) {
                     url += "&mode=" + mode;
                 }
@@ -149,7 +149,6 @@ public class H3Service {
     public Map<String, Object> getAvgDuration(
             String campaignId,
             String h3Cell, 
-            int h3Res, 
             String timeSlot, 
             String companyId, 
             boolean isDeparture) 
@@ -159,7 +158,7 @@ public class H3Service {
             throw new InconsistentDataException("Campaign not found", "NO_CAMPAIGN");
         }
         String groupId = getGroupId(companyId);
-        String url = buildUrl(H3API.AVG_DURATION, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
+        String url = buildUrl(H3API.AVG_DURATION, campaign.getTerritoryId(), campaignId, h3Cell, -1, timeSlot, groupId, isDeparture, 
             defaultAvgDurationMinUsers, null);
         return getGeoJsonData(url);
     }
@@ -184,7 +183,6 @@ public class H3Service {
     public Map<String, Object> getUserDeparture(
             String campaignId,
             String h3Cell, 
-            int h3Res, 
             String timeSlot, 
             String companyId, 
             boolean isDeparture) 
@@ -194,7 +192,7 @@ public class H3Service {
             throw new InconsistentDataException("Campaign not found", "NO_CAMPAIGN");
         }
         String groupId = getGroupId(companyId);
-        String url = buildUrl(H3API.DEPARTURE, campaign.getTerritoryId(), campaignId, h3Cell, h3Res, timeSlot, groupId, isDeparture, 
+        String url = buildUrl(H3API.DEPARTURE, campaign.getTerritoryId(), campaignId, h3Cell, -1, timeSlot, groupId, isDeparture, 
             defaultDepartureMinUsers, null);
         return getGeoJsonData(url);
     }
